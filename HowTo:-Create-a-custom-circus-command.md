@@ -15,18 +15,17 @@ Simply add
 to make them available in your custom command file.
 
 Unfortunately this does not work out-of-the-box if you want to test your command separated from circus if you installed circus via pip in a virtual environment, as suggested in the circus documentation.
-Besides other places [Python searches in the current directory](https://docs.python.org/2/tutorial/modules.html#the-module-search-path) for modules that should be imported.
-Simply link to the circus library in the directory used for the virtual environment.
 
-Here is a simple example. Note that I am using Python 2.7 and your library path may vary slightly if your version differs.
-
-    # install circus in a virtual environment
     $ cd /tmp
     $ virtualenv circus && cd circus
     $ bin/pip install circus
-    # I create my custom command
-    $ cd /mysourcedir
-    $ nano custom_command.py
+
+Besides other places [Python searches in the current directory](https://docs.python.org/2/tutorial/modules.html#the-module-search-path) for modules that should be imported.
+Simply link to the circus library in the directory used for the virtual environment.
+
     # make the circus library accessible and run the script tesing my command
     $ ln -s /tmp/circus/lib/python2.7/site-packages/circus circus
     $ python custom_command.py
+
+Note that I am using Python 2.7 and your library path may vary slightly if your version differs.
+This method is also necessary if you want to use circus as a library in your scripts.
