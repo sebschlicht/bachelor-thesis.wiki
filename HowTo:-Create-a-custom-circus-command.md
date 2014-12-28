@@ -23,8 +23,8 @@ At first I create my custom command. You can use this script as a template.
       # Set waiting to True or False to define your default behavior
       # - If waiting is True, the command is run synchronously, and the client may get
       #   back results.
-      # - If waiting is False, the command is run asynchronously on the server and the client immediately
-      #   gets back an 'ok' response
+      # - If waiting is False, the command is run asynchronously on the server and the
+      #   client immediately gets back an 'ok' response
       #
       #   By default, commands are set to waiting = False
       waiting = True
