@@ -1,5 +1,4 @@
-Circus allows to add commands to circus and the documentation has a section showing [how to define a new command](http://circus.readthedocs.org/en/0.11.1/for-devs/adding-commands/).
-It gives you a good overview in what a command has to look like.
+[Circus](http://circus.readthedocs.org/en/0.11.1/) allows to add commands to circus and the documentation has a section showing [how to define a new command](http://circus.readthedocs.org/en/0.11.1/for-devs/adding-commands/).
 However, the example shown did not work out-of-the-box for me.
 This tutorial guides you through the process of creating a new command in circus and adding it to your circus instance.
 
@@ -88,8 +87,13 @@ Circus commands have to be put in the `commands` directory in this library folde
 
 Next to adding your script to this directory you have to add it to the import statement in the initialization script `__init__.py` in order to register your command to circus.
 
-## Use circus as library
-If you want to use circus as a library in your other projects you have to make its code available for Python.
+That's it! You can now call your command via `circusctl`.  
+Example call for the configure command:
+
+    $ bin/circusctl configure 127.0.0.1 127.0.0.1,127.0.0.2
+
+## Use [circus library](http://circus.readthedocs.org/en/0.11.1/for-devs/library/)
+If you want to [use circus as a library](http://circus.readthedocs.org/en/0.11.1/for-devs/#using-circus-as-a-library) in your other projects you have to make its code available for Python.
 Besides other places [Python searches in the current directory](https://docs.python.org/2/tutorial/modules.html#the-module-search-path) for modules that should be imported.
 Simply create a link `circus` to the circus library in the directory of your script:
 
@@ -114,7 +118,7 @@ When you create a command according to the documentation you might get errors si
         class Configure(Command):
     NameError: name 'Command' is not defined
 
-or when you try to use your command via `circusctl`:
+or when you try to use your command e.g. via `circusctl`:
 
     Traceback (most recent call last):
       File "/tmp/circus/local/lib/python2.7/site-packages/circus/circusctl.py", line 115, in run
