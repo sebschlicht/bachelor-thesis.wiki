@@ -1,31 +1,169 @@
-Circus allows to define [new commands](http://circus.readthedocs.org/en/0.11.1/for-devs/adding-commands/).
-Since I found the documentation lacking in information I want to share my knowledge for Python beginners like me.
+Circus allows to add commands to circus and the documentation has a section showing [how to define a new command](http://circus.readthedocs.org/en/0.11.1/for-devs/adding-commands/).
+It gives you a good overview in what a command has to look like.
+However, the example shown did not work out-of-the-box for me.
+This tutorial guides you through the process of creating a new command in circus and adding it to your circus instance.
 
-At first have a look at the circus documentation on [how to define a new command](http://circus.readthedocs.org/en/0.11.1/for-devs/adding-commands/).
+## Create circus command
+At first I create my custom command. You can use this script as a template.
 
-In `validate(self, props)` two errors can be raised. 
-These are circus related exception classes and according to their [source code](https://github.com/circus-tent/circus/blob/master/circus/commands) their full path names are
-* ArgumentError: circus.exc.ArgumentError
-* MessageError: circus.exc.MessageError
-
-Simply add
-
+    from circus.commands.base import Command
     from circus.exc import ArgumentError, MessageError
+    
+    class Configure(Command):
+      """
+      Description:
+      Command to configure a cluster node.
+      At the moment this includes Neo4j and Titan.
+      The command contains the IP address of the target node and all
+      other nodes that are part of the cluster.
+      """
 
-to make them available in your custom command file.
+      name = "configure"
 
-Unfortunately this does not work out-of-the-box if you want to test your command separated from circus if you installed circus via pip in a virtual environment, as suggested in the circus documentation.
+      # Set waiting to True or False to define your default behavior
+      # - If waiting is True, the command is run synchronously, and the client may get
+      #   back results.
+      # - If waiting is False, the command is run asynchronously on the server and the client immediately
+      #   gets back an 'ok' response
+      #
+      #   By default, commands are set to waiting = False
+      waiting = True
+
+      # options
+      options = [
+        # no_idea, name, default_value, description
+        ('', 'address', None, 'IP address of the cluster node'),
+        ('', 'cluster', None, 'IP addresses of all cluster nodes')
+      ]
+
+      def message(self, *args, **opts):
+        # validate arguments when using `circusctl` via console
+        # map console arguments to options
+        numArgs = 2
+        if len(args) < numArgs:
+          raise ArgumentError('Invalid number of arguments.')
+        if len(args) == numArgs:
+          opts['address'] = args[0]
+          opts['cluster'] = args[1].split(',')
+        return self.make_message(**opts)
+
+      def validate(self, props):
+        # validate arguments, can changes props
+        # throws ArgumentError if invalid in total
+        # throws MessageError if content invalid
+        if not 'address' in props:
+          raise MessageError('address is missing')
+        if not 'cluster' in props:
+          raise MessageError('cluster is missing')          
+
+      def execute(self, arbiter, props):
+          # the execute method is the core of the command: put here all the
+          # logic of the command and return a dict containing the values you
+          # want to return, if any
+          return {'ididit': True}
+
+      def console_msg(self, msg):
+          # (optional, returns arbiter status by default)
+          # msg is what is returned by the execute method.
+          # this method is used to format the response for a console (it is
+          # used for instance by circusctl to print its messages)
+          return msg['ididit']
+
+## Register circus command
+The next step is to locate the directory where you have to put your command script.
+If you installed circus into a virtual environment as suggested by the documentation
 
     $ cd /tmp
     $ virtualenv circus && cd circus
     $ bin/pip install circus
 
-Besides other places [Python searches in the current directory](https://docs.python.org/2/tutorial/modules.html#the-module-search-path) for modules that should be imported.
-Simply link to the circus library in the directory used for the virtual environment.
+the circus library code will be located in:
 
-    # make the circus library accessible and run the script tesing my command
+    /tmp/circus/lib/python2.7/site-packages/circus
+
+Please note that I use Python 2.7 and your path may slightly differ if you use a different version.  
+Circus commands have to be put in the `commands` directory in this library folder, in my case:
+ 
+    /tmp/circus/lib/python2.7/site-packages/circus/commands
+
+Next to adding your script to this directory you have to add it to the import statement in the initialization script `__init__.py` in order to register your command to circus.
+
+## Use circus as library
+If you want to use circus as a library in your other projects you have to make its code available for Python.
+Besides other places [Python searches in the current directory](https://docs.python.org/2/tutorial/modules.html#the-module-search-path) for modules that should be imported.
+Simply create a link `circus` to the circus library in the directory of your script:
+
     $ ln -s /tmp/circus/lib/python2.7/site-packages/circus circus
     $ python custom_command.py
 
-Note that I am using Python 2.7 and your library path may vary slightly if your version differs.
-This method is also necessary if you want to use circus as a library in your scripts.
+Again, please note that I use Python 2.7 and your path may slightly differ if you use a different version.  
+This method is also necessary if you want to test your command separated from circus.
+
+## Errors you might encounter when following the current circus documentation
+
+### Missing import statements
+When you create a command according to the documentation you might get errors similar to the following when you start circus
+
+    Traceback (most recent call last):
+      File "/tmp/circus/bin/circusd", line 9, in <module>
+        load_entry_point('circus==0.11.1', 'console_scripts', 'circusd')()
+      ...
+      File "/tmp/circus/local/lib/python2.7/site-packages/circus/commands/__init__.py", line 1, in <module>
+        from circus.commands import (   # NOQA
+      File "/tmp/circus/local/lib/python2.7/site-packages/circus/commands/configure.py", line 15, in <module>
+        class Configure(Command):
+    NameError: name 'Command' is not defined
+
+or when you try to use your command via `circusctl`:
+
+    Traceback (most recent call last):
+      File "/tmp/circus/local/lib/python2.7/site-packages/circus/circusctl.py", line 115, in run
+        return self.dispatch(args)
+      File "/tmp/circus/local/lib/python2.7/site-packages/circus/circusctl.py", line 153, in dispatch
+        msg = command.message(*args.args, **opts)
+      File "/tmp/circus/local/lib/python2.7/site-packages/circus/commands/configure.py", line 54, in message
+        raise ArgumentError('Invalid number of arguments.')
+    NameError: global name 'ArgumentError' is not defined
+
+or
+
+    ...
+    NameError: global name 'MessageError' is not defined
+
+This is because Python does not know these classes per default, they come with circus.
+Add the following import statements in order to get rid of these errors:
+
+    from circus.commands.base import Command
+    from circus.exc import ArgumentError, MessageError
+
+### Message function missing
+If you follow the current circus documentation and try to call your command you might the following error:
+
+    Traceback (most recent call last):
+      File "/tmp/circus/local/lib/python2.7/site-packages/circus/circusctl.py", line 115, in run
+        return self.dispatch(args)
+      File "/tmp/circus/local/lib/python2.7/site-packages/circus/circusctl.py", line 153, in dispatch
+        msg = command.message(*args.args, **opts)
+      File "/tmp/circus/local/lib/python2.7/site-packages/circus/commands/base.py", line 77, in message
+        raise NotImplementedError("message function isn't implemented")
+    NotImplementedError: message function isn't implemented
+
+This is because you need to define a message function: When you send commands via ZMQ directly you send JSON and thus already mapped arguments to their name. However, when using `circusctl` via the terminal you have to map the arguments yourself. If you would not do this the default values will take place.
+
+Here is a simple example for the `message` function without any argument value validation:
+
+    def message(self, *args, **opts):
+      numArgs = 2
+      if len(args) < numArgs:
+        raise ArgumentError('Invalid number of arguments.')
+      if len(args) == numArgs:
+        opts['address'] = args[0]
+        opts['cluster'] = args[1].split(',')
+      return self.make_message(**opts)
+
+Argument explanation:
+1. an IP address
+2. a comma-separated (no spaces!) list of IP addresses forming a cluster
+
+## References
+* [source code of built-in commands](https://github.com/circus-tent/circus/blob/master/circus/commands)
