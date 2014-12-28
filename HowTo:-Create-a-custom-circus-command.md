@@ -4,7 +4,7 @@ However, the example shown did not work out-of-the-box for me.
 This tutorial guides you through the process of creating a new command in circus and adding it to your circus instance.
 
 ## Create circus command
-At first I create my custom command. You can use this script as a template.
+At first create your custom command. You can use this script as a template.
 
     from circus.commands.base import Command
     from circus.exc import ArgumentError, MessageError
