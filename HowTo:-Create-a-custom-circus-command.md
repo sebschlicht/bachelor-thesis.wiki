@@ -76,7 +76,7 @@ If you installed Circus permanently as shown in the [installation documentation]
 
 if installed temporarily into a virtual environment as suggested by the [step-by-step tutorial](http://circus.readthedocs.org/en/0.11.1/tutorial/step-by-step/) it will be located in
 
-    /tmp/circus/lib/python2.7/site-packages/circus
+    /tmp/circus/lib/python2.7/dist-packages/circus
 
 Circus commands have to be put in the `commands` directory inside this library folder.  
 Please note that I use Python 2.7 and your path may slightly differ if you use a different version.  
