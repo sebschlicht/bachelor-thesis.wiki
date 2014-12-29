@@ -1,9 +1,9 @@
-[Circus](http://circus.readthedocs.org/en/0.11.1/) allows to add commands to circus and the documentation has a section showing [how to define a new command](http://circus.readthedocs.org/en/0.11.1/for-devs/adding-commands/).
+[Circus](http://circus.readthedocs.org/en/0.11.1/) allows to add commands to Circus and the documentation has a section showing [how to define a new command](http://circus.readthedocs.org/en/0.11.1/for-devs/adding-commands/).
 However, the example shown did not work out-of-the-box for me.
-This tutorial guides you through the process of creating a new command in circus and adding it to your circus instance.
+This tutorial guides you through the process of creating a new command and adding it to your Circus instance.
 
-## Create circus command
-At first create your custom command. You can use this script as a template.
+## Create Circus command
+At first create your command. You can use this script as a template.
 
     from circus.commands.base import Command
     from circus.exc import ArgumentError, MessageError
@@ -70,40 +70,36 @@ At first create your custom command. You can use this script as a template.
 
 ## Register circus command
 The next step is to locate the directory where you have to put your command script.
-If you installed circus into a virtual environment as suggested by the documentation
+If you installed Circus permanently as shown in the [installation documentation](http://circus.readthedocs.org/en/0.11.1/installation/) you will find the Circus library in
 
-    $ cd /tmp
-    $ virtualenv circus && cd circus
-    $ bin/pip install circus
+    /usr/local/lib/python2.7/dist-packages/circus
 
-the circus library code will be located in:
+if installed temporarily into a virtual environment as suggested by the [step-by-step tutorial](http://circus.readthedocs.org/en/0.11.1/tutorial/step-by-step/) it will be located in
 
     /tmp/circus/lib/python2.7/site-packages/circus
 
+Circus commands have to be put in the `commands` directory inside this library folder.  
 Please note that I use Python 2.7 and your path may slightly differ if you use a different version.  
-Circus commands have to be put in the `commands` directory in this library folder, in my case:
- 
-    /tmp/circus/lib/python2.7/site-packages/circus/commands
 
-Next to adding your script to this directory you have to add it to the import statement in the initialization script `__init__.py` in order to register your command to circus.
+Next to adding your script to this directory you have to add it to the import statement in the initialization script `__init__.py` in order to register your command to Circus.
 
 That's it! You can now call your command via `circusctl`.  
 Example call for the configure command:
 
     $ bin/circusctl configure 127.0.0.1 127.0.0.1,127.0.0.2
 
-## Use [circus library](http://circus.readthedocs.org/en/0.11.1/for-devs/library/)
-If you want to [use circus as a library](http://circus.readthedocs.org/en/0.11.1/for-devs/#using-circus-as-a-library) in your other projects you have to make its code available for Python.
+## Use [Circus library](http://circus.readthedocs.org/en/0.11.1/for-devs/library/)
+If you want to [use circus as a library](http://circus.readthedocs.org/en/0.11.1/for-devs/#using-circus-as-a-library) in your other projects you may have to make its code available for Python, for instance when installed Circus temporarily, according to the [step-by-step tutorial](http://circus.readthedocs.org/en/0.11.1/tutorial/step-by-step/).
 Besides other places [Python searches in the current directory](https://docs.python.org/2/tutorial/modules.html#the-module-search-path) for modules that should be imported.
-Simply create a link `circus` to the circus library in the directory of your script:
+Simply create a link `circus` to the Circus library in the directory of your script:
 
     $ ln -s /tmp/circus/lib/python2.7/site-packages/circus circus
     $ python custom_command.py
 
 Again, please note that I use Python 2.7 and your path may slightly differ if you use a different version.  
-This method is also necessary if you want to test your command separated from circus.
+This method is also necessary if you want to test your command separated from Circus.
 
-## Errors you might encounter when following the current circus documentation
+## Errors you might encounter when following the current documentation
 
 ### Missing import statements
 When you create a command according to the documentation you might get errors similar to the following when you start circus
