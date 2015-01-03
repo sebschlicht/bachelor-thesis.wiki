@@ -27,7 +27,7 @@ We ZIP the files, send the archive to the machines and send a parallel SSH comma
     client = SshClient()
     client.doScpMulti(files)
 
-## Background
+## Code
 If we create an archive with all the files we want to copy,
 
     def doScpMulti(self, files):
