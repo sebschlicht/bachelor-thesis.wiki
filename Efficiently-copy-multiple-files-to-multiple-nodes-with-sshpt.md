@@ -1,18 +1,33 @@
 # Problem description
-When you want to control a cluster of multiple nodes and copy files in parallel to all of them you might stumble across [sshpt](https://code.google.com/p/sshpt/).
-As described in the help text it allows to copy single files to a path.
+When you want to control a cluster of multiple nodes and copy files in parallel to all of them you might stumble across [sshpt](https://code.google.com/p/sshpt/). `sshpt` does not use SCP via parallel SSH but SFTP to copy a file to multiple machines, similar to `pssh`. As described in the help text it allows to copy a file to a path.
 
+    $ ./sshpt.py --help
+    Usage: sshpt.py [options] [command] [arguments...]
+    
+    Options:    
     -c <file>, --copy-file=<file>
       Location of the file to copy to and optionally execute (-x) on hosts.
     -D <path>, --dest=<path>
       Path where the file should be copied on the remote host (default: /tmp/).
 
-This leads to two problems:
+This method has two limitations:
 
-1. You can only copy one file at once. Each file will trigger new parallel requests.
+1. You can only copy one file at once. Each file will trigger a new parallel transmission.
 2. You can not change the file name: `-D` only accepts directories as argument.
 
 # Solution
+We ZIP the files, send the archive to the machines and send a parallel SSH command to unzip and move them to their destination.
+
+## Example usage
+
+    files = [
+      ('/home/localuser/test.txt', '/home/remoteuser/test.txt'),
+      ('/home/localuser/foo.md', '/home/remoteuser/bar.md')
+    ]
+    client = SshClient()
+    client.doScpMulti(files)
+
+## Background
 If we create an archive with all the files we want to copy,
 
     def doScpMulti(self, files):
@@ -36,7 +51,7 @@ When extracting the archive on the remote machine,
         'rm /tmp/circusman-scp.zip'
       ]
 
-we can move the files to their correct destinations.
+we can move the files to their destinations.
 
       for f in files:
         parent, filename = ntpath.split(f[0])
@@ -47,12 +62,3 @@ we can move the files to their correct destinations.
       return True
 
 `doScp` and `doSsh` both use sshpt to copy a single file to/execute a command on all nodes in parallel.
-
-Example usage:
-
-    files = [
-      ('/home/localuser/test.txt', '/home/remoteuser/test.txt'),
-      ('/home/localuser/foo.md', '/home/remoteuser/bar.md')
-    ]
-    client = SshClient()
-    client.doScpMulti(files)
