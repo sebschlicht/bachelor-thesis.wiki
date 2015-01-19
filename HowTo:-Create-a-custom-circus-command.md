@@ -99,6 +99,11 @@ Simply create a link `circus` to the Circus library in the directory of your scr
 Again, please note that I use Python 2.7 and your path may slightly differ if you use a different version.  
 This method is also necessary if you want to test your command separated from Circus.
 
+## Usage
+If you want to use the command remotely via `circusctl` or ZMQ you have to make sure to add the command to **both** the machine executing Circus and the one controlling Circus remotely. Otherwise you will see an error message similar to:
+
+    *** Unknown syntax: configure
+
 ## Errors you might encounter when following the current documentation
 
 ### Missing import statements
